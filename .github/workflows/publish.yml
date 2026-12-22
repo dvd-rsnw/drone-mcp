@@ -2,8 +2,11 @@ name: Publish
 on:
   release:
     types: [published]
+  # A manual run publishes the version on main to npm only.
+  workflow_dispatch:
 jobs:
-  publish:
+  github-packages:
+    if: github.event_name == 'release'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -23,3 +26,25 @@ jobs:
       - run: npm publish --provenance --access public
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # Uses npm trusted publishing, so there is no npm token to store. npmjs.com must list
+  # this repo and this exact filename (publish.yml) as a trusted publisher.
+  npm:
+    if: github.event_name == 'release' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24' # trusted publishing needs npm 11.5.1+
+          registry-url: 'https://registry.npmjs.org'
+          package-manager-cache: false
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      # package.json has the scoped name and registry that GitHub Packages needs.
+      - run: npm pkg set name=drone-mcp publishConfig.registry=https://registry.npmjs.org/
+      - run: npm publish
