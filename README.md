@@ -26,7 +26,7 @@ Add this to your MCP client config (e.g. `~/.claude.json` for Claude Code, or `c
 
 The first run downloads the package and installs deps (~10 seconds). Subsequent runs are instant (cached). Requires **Node 20+**.
 
-To pin a version: `drone-mcp@0.1.0`. To install directly from GitHub instead (e.g. for unreleased changes on `main`): `github:dvd-rsnw/drone-mcp`.
+To pin a version: `drone-mcp@0.2.0`. To install directly from GitHub instead (e.g. for unreleased changes on `main`): `github:dvd-rsnw/drone-mcp`.
 
 ### From GitHub Packages
 

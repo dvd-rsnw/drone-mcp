@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { createRequire } from 'node:module';
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import {
@@ -24,6 +25,9 @@ import {
 import { WaitForBuildInput, waitForBuild } from './tools/wait-for-build.js';
 import { RestartBuildInput, restartBuild } from './tools/restart-build.js';
 
+// package.json sits one level above both src/ and dist/.
+const { version } = createRequire(import.meta.url)('../package.json') as { version: string };
+
 async function main() {
   const config = resolveConfig();
   const client = new DroneClient({
@@ -32,7 +36,7 @@ async function main() {
   });
 
   const server = new Server(
-    { name: 'drone-mcp', version: '0.1.0' },
+    { name: 'drone-mcp', version },
     { capabilities: { tools: {} } },
   );
 
